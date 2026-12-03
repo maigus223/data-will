@@ -61,18 +61,18 @@ DataWill aims to fill that gap with a clear, open contract.
 
 ## Contents
 
-- [`SPEC.md`](SPEC.md) — Specification draft v0.1
-- [`examples/`](examples/) — Concrete examples (3)
-- [`schema/datawill-0.1.schema.json`](schema/datawill-0.1.schema.json) — JSON Schema (machine reference)
-- [`index.html`](index.html) — Preview site served by GitHub Pages (single static file, no external requests). It embeds copies of the repository files; regenerate them with `python scripts/sync_index.py`.
-- [`demo/`](demo/) — Optional React + Vite version of the preview (renders Markdown, reads the files at build time). See `demo/README.md`.
-- [`scripts/validate.py`](scripts/validate.py) — Validator for examples against schema
-- [`scripts/sync_index.py`](scripts/sync_index.py) — Refreshes the copies embedded in `index.html` (`--check` to verify)
-- [`QUESTIONS.md`](QUESTIONS.md) — Open questions
-- [`.github/`](.github/) — Issue templates and CI
+- [`SPEC.md`](SPEC.md) - Specification draft v0.1
+- [`examples/`](examples/) - Concrete examples (3)
+- [`schema/datawill-0.1.schema.json`](schema/datawill-0.1.schema.json) - JSON Schema (machine reference)
+- [`index.html`](index.html) - Preview site served by GitHub Pages (single static file, no external requests). It embeds copies of the repository files; regenerate them with `python scripts/sync_index.py`.
+- [`demo/`](demo/) - Optional React + Vite version of the preview (renders Markdown, reads the files at build time). See `demo/README.md`.
+- [`scripts/validate.py`](scripts/validate.py) - Validator: schema, dates and cross-references (examples by default, or your own files)
+- [`scripts/sync_index.py`](scripts/sync_index.py) - Refreshes the copies embedded in `index.html` (`--check` to verify)
+- [`QUESTIONS.md`](QUESTIONS.md) - Open questions
+- [`.github/`](.github/) - Issue templates and CI
 - [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CHANGELOG.md`](CHANGELOG.md), [`SECURITY.md`](SECURITY.md)
-- [`LICENSE`](LICENSE) — MIT (for demo code, validator, and any future reference code)
-- [`LICENSE-SPEC`](LICENSE-SPEC) — CC BY 4.0 (for the specification text: SPEC.md, README.md, QUESTIONS.md, examples, schema)
+- [`LICENSE`](LICENSE) - MIT (for demo code, validator, and any future reference code)
+- [`LICENSE-SPEC`](LICENSE-SPEC) - CC BY 4.0 (for the specification text: SPEC.md, README.md, QUESTIONS.md, examples, schema)
 
 ---
 
@@ -82,7 +82,8 @@ DataWill aims to fill that gap with a clear, open contract.
 
 ```bash
 python3 -m pip install jsonschema
-python3 scripts/validate.py
+python3 scripts/validate.py                 # the examples
+python3 scripts/validate.py my-will.json    # your own file
 ```
 
 ### Refresh the preview page
@@ -118,7 +119,7 @@ Contributions, reviews, security feedback and discussions are very welcome. See 
 - **Specification text** (`SPEC.md`, `README.md`, `examples/`, `QUESTIONS.md`, `schema/`): [Creative Commons Attribution 4.0 International](LICENSE-SPEC) (CC BY 4.0)
 - **Demo code, validator, and any future reference code** (`demo/`, `scripts/`, `index.html`): [MIT License](LICENSE)
 
-The preview page uses system fonts only — no Google Fonts or external requests.
+The preview page uses system fonts only - no Google Fonts or external requests.
 
 ---
 

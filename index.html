@@ -17,7 +17,7 @@ footer{border-top:1px solid #e4e4e7;font-size:12px;color:#71717a;margin-top:40px
 <p><a href="https://github.com/maigus223/data-will">GitHub: maigus223/data-will</a> | Live: <a href="https://maigus223.github.io/data-will/">maigus223.github.io/data-will</a> | 2026-10-05</p>
 <nav>
 <button id="btn-overview" class="active" onclick="showTab('overview')">Overview (README)</button>
-<button id="btn-spec" onclick="showTab('spec')">Specification (11 sections)</button>
+<button id="btn-spec" onclick="showTab('spec')">Specification (12 sections)</button>
 <button id="btn-examples" onclick="showTab('examples')">Examples (3)</button>
 <button id="btn-questions" onclick="showTab('questions')">Open Questions</button>
 <button id="btn-schema" onclick="showTab('schema')">Schema (open lists)</button>
@@ -98,18 +98,18 @@ DataWill aims to fill that gap with a clear, open contract.
 
 ## Contents
 
-- [`SPEC.md`](SPEC.md) — Specification draft v0.1
-- [`examples/`](examples/) — Concrete examples (3)
-- [`schema/datawill-0.1.schema.json`](schema/datawill-0.1.schema.json) — JSON Schema (machine reference)
-- [`index.html`](index.html) — Preview site served by GitHub Pages (single static file, no external requests). It embeds copies of the repository files; regenerate them with `python scripts/sync_index.py`.
-- [`demo/`](demo/) — Optional React + Vite version of the preview (renders Markdown, reads the files at build time). See `demo/README.md`.
-- [`scripts/validate.py`](scripts/validate.py) — Validator for examples against schema
-- [`scripts/sync_index.py`](scripts/sync_index.py) — Refreshes the copies embedded in `index.html` (`--check` to verify)
-- [`QUESTIONS.md`](QUESTIONS.md) — Open questions
-- [`.github/`](.github/) — Issue templates and CI
+- [`SPEC.md`](SPEC.md) - Specification draft v0.1
+- [`examples/`](examples/) - Concrete examples (3)
+- [`schema/datawill-0.1.schema.json`](schema/datawill-0.1.schema.json) - JSON Schema (machine reference)
+- [`index.html`](index.html) - Preview site served by GitHub Pages (single static file, no external requests). It embeds copies of the repository files; regenerate them with `python scripts/sync_index.py`.
+- [`demo/`](demo/) - Optional React + Vite version of the preview (renders Markdown, reads the files at build time). See `demo/README.md`.
+- [`scripts/validate.py`](scripts/validate.py) - Validator: schema, dates and cross-references (examples by default, or your own files)
+- [`scripts/sync_index.py`](scripts/sync_index.py) - Refreshes the copies embedded in `index.html` (`--check` to verify)
+- [`QUESTIONS.md`](QUESTIONS.md) - Open questions
+- [`.github/`](.github/) - Issue templates and CI
 - [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CHANGELOG.md`](CHANGELOG.md), [`SECURITY.md`](SECURITY.md)
-- [`LICENSE`](LICENSE) — MIT (for demo code, validator, and any future reference code)
-- [`LICENSE-SPEC`](LICENSE-SPEC) — CC BY 4.0 (for the specification text: SPEC.md, README.md, QUESTIONS.md, examples, schema)
+- [`LICENSE`](LICENSE) - MIT (for demo code, validator, and any future reference code)
+- [`LICENSE-SPEC`](LICENSE-SPEC) - CC BY 4.0 (for the specification text: SPEC.md, README.md, QUESTIONS.md, examples, schema)
 
 ---
 
@@ -119,7 +119,8 @@ DataWill aims to fill that gap with a clear, open contract.
 
 ```bash
 python3 -m pip install jsonschema
-python3 scripts/validate.py
+python3 scripts/validate.py                 # the examples
+python3 scripts/validate.py my-will.json    # your own file
 ```
 
 ### Refresh the preview page
@@ -155,7 +156,7 @@ Contributions, reviews, security feedback and discussions are very welcome. See 
 - **Specification text** (`SPEC.md`, `README.md`, `examples/`, `QUESTIONS.md`, `schema/`): [Creative Commons Attribution 4.0 International](LICENSE-SPEC) (CC BY 4.0)
 - **Demo code, validator, and any future reference code** (`demo/`, `scripts/`, `index.html`): [MIT License](LICENSE)
 
-The preview page uses system fonts only — no Google Fonts or external requests.
+The preview page uses system fonts only - no Google Fonts or external requests.
 
 ---
 
@@ -177,6 +178,7 @@ Ce n’est **pas** un coffre-fort de plus. C’est le contrat ouvert qui manquai
 <script type="text/plain" id="data-spec"># DataWill Specification – Draft v0.1
 
 **Status:** Experimental draft  
+**Revision:** 0.1.1 (2026-12-03) - clarifications, see §12  
 **Author:** Mahamadou Issiaka MAIGA (MAIGUS)  
 **Date:** 2026-10-05  
 **License:** CC-BY 4.0 (spec text), MIT (reference code & demo)
@@ -274,11 +276,14 @@ Each asset describes something the declarant wants to control access to.
   "rights": [
     {
       "asset_id": "asset-1",
-      "permissions": ["read", "export"]
+      "permissions": ["read", "export"],
+      "trigger_ids": ["trigger-death"]
     }
   ]
 }
 ```
+
+`trigger_ids` (optional, v0.1.1) lists the triggers that grant this right. If it is absent, the right is granted by **any** trigger of the document. Use it when access must differ by situation, for example reading the mailbox during an incapacity, but deleting it only after death.
 
 ### Standard permissions
 
@@ -307,6 +312,12 @@ Conditions that can activate the DataWill.
 }
 ```
 
+### How several triggers combine
+
+Triggers are **independent alternatives**: the DataWill is activated by a trigger as soon as that trigger is proven (see §7). Two triggers therefore mean "one OR the other". What each beneficiary may do then depends on the triggers attached to each right (see `trigger_ids` in §5).
+
+There is exactly one `accepted_proofs` entry per trigger. A trigger without an entry can never be proven; validators SHOULD warn.
+
 ---
 
 ## 7. Accepted Proofs
@@ -316,6 +327,7 @@ What evidence is required to consider a trigger activated.
 ```json
 {
   "trigger_id": "trigger-death",
+  "match": "all",
   "proofs": [
     {
       "type": "official_death_certificate",
@@ -325,11 +337,24 @@ What evidence is required to consider a trigger activated.
     {
       "type": "attestation",
       "description": "Attestation from family / notary",
-      "min_count": 2
+      "min_count": 2,
+      "attesters": [
+        { "display_name": "Alice", "type": "email", "value": "alice@example.com" },
+        { "display_name": "Bob", "type": "email", "value": "bob@example.com" },
+        { "display_name": "Notary", "type": "email", "value": "notary@example.com" }
+      ]
     }
   ]
 }
 ```
+
+### How several proofs combine
+
+- `match` (optional, v0.1.1): `"all"` (default) means **every** proof listed is required; `"any"` means **one** of them is enough. The default is `"all"` because it is the safer reading: when in doubt, an implementation must ask for more evidence, not less.
+- `min_count` (default 1): how many proofs of that type are needed, e.g. 2 attestations.
+- `attesters` (optional, v0.1.1): who may provide the proof, mostly for `attestation`. Together with `min_count` it expresses a K-of-N rule: in the example above, 2 of the 3 listed people. `min_count` MUST NOT exceed the number of attesters. If `attesters` is absent, the implementing system decides who may attest.
+
+In the example above, activation after death requires the death certificate **and** 2 of the 3 attestations.
 
 ### Proof types (v0.1 - open list, examples)
 
@@ -380,7 +405,7 @@ Recommended approach:
 - Sign with a key controlled by the declarant (Ed25519 recommended)
 - Store result in `signature`
 
-**Placeholder:** Examples in v0.1 use `{"note": "Signature placeholder – to be defined"}`. A validator MUST accept this placeholder in v0.1 but SHOULD warn. In v1.0, `signature` will become required and fully specified.
+**Placeholder:** Examples in v0.1 use `{"note": "Signature placeholder"}`. A signature object without a `value` is a placeholder: a validator MUST accept it in v0.1 but SHOULD warn. In v1.0, `signature` will become required and fully specified.
 
 ---
 
@@ -400,6 +425,17 @@ Recommended approach:
 - Providing legal enforceability by itself
 - Defining a global public registry
 - Solving jurisdictional differences
+
+---
+
+## 12. Revision 0.1.1 (2026-12-03)
+
+Clarifications only. Every document valid under 0.1 stays valid and keeps the same meaning.
+
+- §5: optional `trigger_ids` on a right (absent = any trigger).
+- §6: triggers combine as alternatives (OR); one `accepted_proofs` entry per trigger.
+- §7: optional `match` (`all` by default) and `attesters` (K-of-N with `min_count`).
+- `version` accepts `"0.1"` or `"0.1.x"`.
 </script>
 <script type="text/plain" id="data-questions"># Open Questions – DataWill v0.1
 
@@ -441,13 +477,13 @@ This folder contains illustrative DataWill documents in official v0.1 format.
 
 All emails use `@example.com` (reserved for documentation per RFC 2606).
 
-- `simple-example.json` — Minimal realistic example (one beneficiary, two assets, death trigger) — Alex Example. Uses `account`, `service`, proof `official_death_certificate`.
-- `familial-example.json` — Familial case (photos + passwords, 2 beneficiaries, death OR 90d inactivity, 2-of-3 attestation threshold) — Karim Example. Uses asset type `key` and proof types `attestation`, `inactivity_proof`.
-- `riche-example.json` — Rich case (granularity, date trigger, wallet, AI likeness policy, DID) — Sophie Example. Uses `medical_certificate`, `date_reached`, asset types `key`, `file`, `other`.
+- `simple-example.json` - Minimal realistic example (one beneficiary, two assets, death trigger) - Alex Example. Uses `account`, `service`, proof `official_death_certificate`.
+- `familial-example.json` - Familial case (photos + passwords, 2 beneficiaries, death OR 90d inactivity, 2-of-3 attestation threshold) - Karim Example. Uses asset type `key`, proof types `attestation`, `inactivity_proof`, and the `attesters` list (K-of-N).
+- `riche-example.json` - Rich case (granularity, date trigger, wallet, AI likeness policy, DID) - Sophie Example. Uses `medical_certificate`, `date_reached`, asset types `key`, `file`, `other`, and `trigger_ids` (the business mailbox opens on incapacity or death, the wallet only on death).
 
-**Signature note:** All examples use placeholder signature `{"note": "Signature placeholder – to be defined"}`. In v0.1, `signature` is optional and placeholder is accepted by validator with a warning. In v1.0 it will be required and fully specified (see SPEC.md §9).
+**Signature note:** All examples use placeholder signature `{"note": "Signature placeholder"}`. In v0.1, `signature` is optional and placeholder is accepted by validator with a warning. In v1.0 it will be required and fully specified (see SPEC.md §9).
 
-All examples validate against `../schema/datawill-0.1.schema.json` via `python ../scripts/validate.py`. All use `@example.com`.
+All examples validate against `../schema/datawill-0.1.schema.json` via `python scripts/validate.py` (run from the repository root). All use `@example.com`.
 </script>
 <script type="text/plain" id="data-schema">{
   "$schema": "https://json-schema.org/draft-07/schema#",
@@ -469,7 +505,8 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
   "properties": {
     "version": {
       "type": "string",
-      "pattern": "^0\\.1"
+      "pattern": "^0\\.1(\\.[0-9]+)?$",
+      "description": "Specification version: \"0.1\" or a 0.1.x revision"
     },
     "id": {
       "type": "string",
@@ -496,7 +533,7 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
             "properties": {
               "type": {
                 "type": "string",
-                "description": "Open list, custom values allowed. Recommended values were previously in enum."
+                "description": "Open list, custom values allowed. Recommended: email, did, other"
               },
               "value": {
                 "type": "string"
@@ -563,7 +600,8 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
               ],
               "properties": {
                 "type": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Open list, custom values allowed. Recommended: email, did, other"
                 },
                 "value": {
                   "type": "string"
@@ -588,9 +626,17 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
                   "type": "array",
                   "items": {
                     "type": "string",
-                    "description": "Open list, custom values allowed. Recommended values were previously in enum."
+                    "description": "Open list, custom values allowed. Recommended: read, export, manage, delete, transfer"
                   },
                   "minItems": 1
+                },
+                "trigger_ids": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Optional (v0.1.1). Triggers that grant this right. If absent, the right is granted by any trigger."
                 }
               }
             }
@@ -613,13 +659,14 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
           },
           "type": {
             "type": "string",
-            "description": "Open list, custom values allowed. Recommended values were previously in enum."
+            "description": "Open list, custom values allowed. Recommended: death, incapacity, inactivity, custom"
           },
           "description": {
             "type": "string"
           },
           "parameters": {
-            "type": "object"
+            "type": "object",
+            "description": "Trigger-specific settings, e.g. {\"inactivity_days\": 90}"
           }
         }
       }
@@ -636,6 +683,15 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
         "properties": {
           "trigger_id": {
             "type": "string"
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "all",
+              "any"
+            ],
+            "default": "all",
+            "description": "Optional (v0.1.1). 'all' (default): every proof listed is required. 'any': one proof listed is enough."
           },
           "proofs": {
             "type": "array",
@@ -655,7 +711,31 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
                 },
                 "min_count": {
                   "type": "integer",
-                  "minimum": 1
+                  "minimum": 1,
+                  "description": "Minimum number of proofs of this type (e.g. 2 attestations). Default 1."
+                },
+                "attesters": {
+                  "type": "array",
+                  "minItems": 1,
+                  "description": "Optional (v0.1.1). People or entities allowed to provide this proof (mostly for 'attestation'). min_count of them are needed (K-of-N).",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "properties": {
+                      "display_name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -676,7 +756,8 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
             "type": "string"
           },
           "audience": {
-            "type": "string"
+            "type": "string",
+            "description": "'all_beneficiaries' or the id of one beneficiary"
           },
           "message": {
             "type": "string"
@@ -722,7 +803,8 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
     }
   },
   "additionalProperties": true
-}</script>
+}
+</script>
 <script type="text/plain" id="data-simple">{
   "version": "0.1",
   "id": "dw-2026-001-example-simple",
@@ -891,7 +973,10 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
     {
       "id": "trigger-inactivity",
       "type": "inactivity",
-      "description": "Inactivite 90j"
+      "description": "Inactivite 90j",
+      "parameters": {
+        "inactivity_days": 90
+      }
     }
   ],
   "accepted_proofs": [
@@ -904,7 +989,25 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
         },
         {
           "type": "attestation",
-          "min_count": 2
+          "min_count": 2,
+          "description": "2 of the 3 listed relatives",
+          "attesters": [
+            {
+              "display_name": "Amina Example",
+              "type": "email",
+              "value": "amina@example.com"
+            },
+            {
+              "display_name": "Yanis Example",
+              "type": "email",
+              "value": "yanis@example.com"
+            },
+            {
+              "display_name": "Omar Example",
+              "type": "email",
+              "value": "omar@example.com"
+            }
+          ]
         }
       ]
     },
@@ -923,7 +1026,8 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
   "signature": {
     "note": "Signature placeholder"
   }
-}</script>
+}
+</script>
 <script type="text/plain" id="data-riche">{
   "version": "0.1",
   "id": "dw-2026-003-example-riche",
@@ -979,6 +1083,10 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
             "read",
             "export",
             "manage"
+          ],
+          "trigger_ids": [
+            "trigger-death",
+            "trigger-incapacity"
           ]
         }
       ]
@@ -998,6 +1106,9 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
           "permissions": [
             "read",
             "export"
+          ],
+          "trigger_ids": [
+            "trigger-death"
           ]
         }
       ]
@@ -1017,6 +1128,9 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
           "permissions": [
             "read",
             "export"
+          ],
+          "trigger_ids": [
+            "trigger-death"
           ]
         }
       ]
@@ -1035,6 +1149,9 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
           "asset_id": "asset-likeness",
           "permissions": [
             "read"
+          ],
+          "trigger_ids": [
+            "trigger-death"
           ]
         }
       ]
@@ -1096,7 +1213,8 @@ All examples validate against `../schema/datawill-0.1.schema.json` via `python .
     "note": "Signature placeholder"
   },
   "language": "fr"
-}</script>
+}
+</script>
 
 <script>
 function get(id){return document.getElementById(id).textContent;}

@@ -12,7 +12,8 @@ Thank you for considering a contribution!
    - Update `SPEC.md`
    - Update `schema/datawill-0.1.schema.json` if fields change
    - Update examples if needed
-   - Pass `python scripts/validate.py`
+   - Pass `python scripts/validate.py` and `python scripts/validate.py --expect-fail tests/invalid/*.json`
+   - Add a file to `tests/invalid/` if the change adds a rule the validator must enforce
    - Run `python scripts/sync_index.py`
 
 ## Development
