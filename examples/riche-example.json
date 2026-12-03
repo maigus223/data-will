@@ -53,6 +53,10 @@
             "read",
             "export",
             "manage"
+          ],
+          "trigger_ids": [
+            "trigger-death",
+            "trigger-incapacity"
           ]
         }
       ]
@@ -72,6 +76,9 @@
           "permissions": [
             "read",
             "export"
+          ],
+          "trigger_ids": [
+            "trigger-death"
           ]
         }
       ]
@@ -91,6 +98,9 @@
           "permissions": [
             "read",
             "export"
+          ],
+          "trigger_ids": [
+            "trigger-death"
           ]
         }
       ]
@@ -109,6 +119,9 @@
           "asset_id": "asset-likeness",
           "permissions": [
             "read"
+          ],
+          "trigger_ids": [
+            "trigger-death"
           ]
         }
       ]

@@ -80,7 +80,10 @@
     {
       "id": "trigger-inactivity",
       "type": "inactivity",
-      "description": "Inactivite 90j"
+      "description": "Inactivite 90j",
+      "parameters": {
+        "inactivity_days": 90
+      }
     }
   ],
   "accepted_proofs": [
@@ -93,7 +96,25 @@
         },
         {
           "type": "attestation",
-          "min_count": 2
+          "min_count": 2,
+          "description": "2 of the 3 listed relatives",
+          "attesters": [
+            {
+              "display_name": "Amina Example",
+              "type": "email",
+              "value": "amina@example.com"
+            },
+            {
+              "display_name": "Yanis Example",
+              "type": "email",
+              "value": "yanis@example.com"
+            },
+            {
+              "display_name": "Omar Example",
+              "type": "email",
+              "value": "omar@example.com"
+            }
+          ]
         }
       ]
     },

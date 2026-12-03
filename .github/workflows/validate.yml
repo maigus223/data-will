@@ -10,4 +10,5 @@ jobs:
           python-version: '3.11'
       - run: pip install jsonschema
       - run: python scripts/validate.py
+      - run: python scripts/validate.py --expect-fail tests/invalid/*.json
       - run: python scripts/sync_index.py --check

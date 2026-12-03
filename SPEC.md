@@ -1,6 +1,7 @@
 # DataWill Specification – Draft v0.1
 
 **Status:** Experimental draft  
+**Revision:** 0.1.1 (2026-12-03) - clarifications, see §12  
 **Author:** Mahamadou Issiaka MAIGA (MAIGUS)  
 **Date:** 2026-10-05  
 **License:** CC-BY 4.0 (spec text), MIT (reference code & demo)
@@ -98,11 +99,14 @@ Each asset describes something the declarant wants to control access to.
   "rights": [
     {
       "asset_id": "asset-1",
-      "permissions": ["read", "export"]
+      "permissions": ["read", "export"],
+      "trigger_ids": ["trigger-death"]
     }
   ]
 }
 ```
+
+`trigger_ids` (optional, v0.1.1) lists the triggers that grant this right. If it is absent, the right is granted by **any** trigger of the document. Use it when access must differ by situation, for example reading the mailbox during an incapacity, but deleting it only after death.
 
 ### Standard permissions
 
@@ -131,6 +135,12 @@ Conditions that can activate the DataWill.
 }
 ```
 
+### How several triggers combine
+
+Triggers are **independent alternatives**: the DataWill is activated by a trigger as soon as that trigger is proven (see §7). Two triggers therefore mean "one OR the other". What each beneficiary may do then depends on the triggers attached to each right (see `trigger_ids` in §5).
+
+There is exactly one `accepted_proofs` entry per trigger. A trigger without an entry can never be proven; validators SHOULD warn.
+
 ---
 
 ## 7. Accepted Proofs
@@ -140,6 +150,7 @@ What evidence is required to consider a trigger activated.
 ```json
 {
   "trigger_id": "trigger-death",
+  "match": "all",
   "proofs": [
     {
       "type": "official_death_certificate",
@@ -149,11 +160,24 @@ What evidence is required to consider a trigger activated.
     {
       "type": "attestation",
       "description": "Attestation from family / notary",
-      "min_count": 2
+      "min_count": 2,
+      "attesters": [
+        { "display_name": "Alice", "type": "email", "value": "alice@example.com" },
+        { "display_name": "Bob", "type": "email", "value": "bob@example.com" },
+        { "display_name": "Notary", "type": "email", "value": "notary@example.com" }
+      ]
     }
   ]
 }
 ```
+
+### How several proofs combine
+
+- `match` (optional, v0.1.1): `"all"` (default) means **every** proof listed is required; `"any"` means **one** of them is enough. The default is `"all"` because it is the safer reading: when in doubt, an implementation must ask for more evidence, not less.
+- `min_count` (default 1): how many proofs of that type are needed, e.g. 2 attestations.
+- `attesters` (optional, v0.1.1): who may provide the proof, mostly for `attestation`. Together with `min_count` it expresses a K-of-N rule: in the example above, 2 of the 3 listed people. `min_count` MUST NOT exceed the number of attesters. If `attesters` is absent, the implementing system decides who may attest.
+
+In the example above, activation after death requires the death certificate **and** 2 of the 3 attestations.
 
 ### Proof types (v0.1 - open list, examples)
 
@@ -204,7 +228,7 @@ Recommended approach:
 - Sign with a key controlled by the declarant (Ed25519 recommended)
 - Store result in `signature`
 
-**Placeholder:** Examples in v0.1 use `{"note": "Signature placeholder – to be defined"}`. A validator MUST accept this placeholder in v0.1 but SHOULD warn. In v1.0, `signature` will become required and fully specified.
+**Placeholder:** Examples in v0.1 use `{"note": "Signature placeholder"}`. A signature object without a `value` is a placeholder: a validator MUST accept it in v0.1 but SHOULD warn. In v1.0, `signature` will become required and fully specified.
 
 ---
 
@@ -224,3 +248,14 @@ Recommended approach:
 - Providing legal enforceability by itself
 - Defining a global public registry
 - Solving jurisdictional differences
+
+---
+
+## 12. Revision 0.1.1 (2026-12-03)
+
+Clarifications only. Every document valid under 0.1 stays valid and keeps the same meaning.
+
+- §5: optional `trigger_ids` on a right (absent = any trigger).
+- §6: triggers combine as alternatives (OR); one `accepted_proofs` entry per trigger.
+- §7: optional `match` (`all` by default) and `attesters` (K-of-N with `min_count`).
+- `version` accepts `"0.1"` or `"0.1.x"`.

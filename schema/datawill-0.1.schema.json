@@ -18,7 +18,8 @@
   "properties": {
     "version": {
       "type": "string",
-      "pattern": "^0\\.1"
+      "pattern": "^0\\.1(\\.[0-9]+)?$",
+      "description": "Specification version: \"0.1\" or a 0.1.x revision"
     },
     "id": {
       "type": "string",
@@ -45,7 +46,7 @@
             "properties": {
               "type": {
                 "type": "string",
-                "description": "Open list, custom values allowed. Recommended values were previously in enum."
+                "description": "Open list, custom values allowed. Recommended: email, did, other"
               },
               "value": {
                 "type": "string"
@@ -112,7 +113,8 @@
               ],
               "properties": {
                 "type": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Open list, custom values allowed. Recommended: email, did, other"
                 },
                 "value": {
                   "type": "string"
@@ -137,9 +139,17 @@
                   "type": "array",
                   "items": {
                     "type": "string",
-                    "description": "Open list, custom values allowed. Recommended values were previously in enum."
+                    "description": "Open list, custom values allowed. Recommended: read, export, manage, delete, transfer"
                   },
                   "minItems": 1
+                },
+                "trigger_ids": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Optional (v0.1.1). Triggers that grant this right. If absent, the right is granted by any trigger."
                 }
               }
             }
@@ -162,13 +172,14 @@
           },
           "type": {
             "type": "string",
-            "description": "Open list, custom values allowed. Recommended values were previously in enum."
+            "description": "Open list, custom values allowed. Recommended: death, incapacity, inactivity, custom"
           },
           "description": {
             "type": "string"
           },
           "parameters": {
-            "type": "object"
+            "type": "object",
+            "description": "Trigger-specific settings, e.g. {\"inactivity_days\": 90}"
           }
         }
       }
@@ -185,6 +196,15 @@
         "properties": {
           "trigger_id": {
             "type": "string"
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "all",
+              "any"
+            ],
+            "default": "all",
+            "description": "Optional (v0.1.1). 'all' (default): every proof listed is required. 'any': one proof listed is enough."
           },
           "proofs": {
             "type": "array",
@@ -204,7 +224,31 @@
                 },
                 "min_count": {
                   "type": "integer",
-                  "minimum": 1
+                  "minimum": 1,
+                  "description": "Minimum number of proofs of this type (e.g. 2 attestations). Default 1."
+                },
+                "attesters": {
+                  "type": "array",
+                  "minItems": 1,
+                  "description": "Optional (v0.1.1). People or entities allowed to provide this proof (mostly for 'attestation'). min_count of them are needed (K-of-N).",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "properties": {
+                      "display_name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -225,7 +269,8 @@
             "type": "string"
           },
           "audience": {
-            "type": "string"
+            "type": "string",
+            "description": "'all_beneficiaries' or the id of one beneficiary"
           },
           "message": {
             "type": "string"
